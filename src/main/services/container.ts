@@ -2,6 +2,7 @@ import { join } from 'node:path'
 import { safeStorage } from 'electron'
 import { DeviceStore } from './device-store'
 import { CredentialStore } from './credential-store'
+import { SshConfigImportService } from './ssh-config-import'
 import { NotImplementedSshConnectionService, type SshConnectionService } from './ssh-connection'
 import { NotImplementedSftpService, type SftpService } from './sftp'
 import { TransferQueue } from './transfer-queue'
@@ -18,6 +19,7 @@ import { NotImplementedInboxWatcher, type InboxWatcher } from './receiver'
 export interface ServiceContainer {
   deviceStore: DeviceStore
   credentialStore: CredentialStore
+  sshConfigImport: SshConfigImportService
   sshConnection: SshConnectionService
   sftp: SftpService
   transferQueue: TransferQueue
@@ -29,6 +31,7 @@ export function createServiceContainer(userDataDir: string): ServiceContainer {
   return {
     deviceStore: new DeviceStore(join(userDataDir, 'devices.json')),
     credentialStore: new CredentialStore(join(userDataDir, 'secrets'), safeStorage),
+    sshConfigImport: new SshConfigImportService(),
     sshConnection: new NotImplementedSshConnectionService(),
     sftp: new NotImplementedSftpService(),
     transferQueue: new TransferQueue(),

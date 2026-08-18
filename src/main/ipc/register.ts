@@ -73,10 +73,14 @@ export function registerIpcHandlers(
 
   handle(IpcInvokeChannels.disconnectDevice, ({ id }) => services.sshConnection.disconnect(id))
 
-  handle(IpcInvokeChannels.importSshConfigCandidates, () => [])
+  handle(IpcInvokeChannels.importSshConfigCandidates, async () => {
+    const existingDevices = await services.deviceStore.list()
+    return services.sshConfigImport.listCandidates(existingDevices)
+  })
 
-  handle(IpcInvokeChannels.importSshConfigDevice, () => {
-    throw new Error('SSH config import is not implemented yet')
+  handle(IpcInvokeChannels.importSshConfigDevice, async ({ hostAlias }) => {
+    const input = await services.sshConfigImport.getDeviceInput(hostAlias)
+    return services.deviceStore.add(input)
   })
 
   handle(IpcInvokeChannels.setDeviceSecret, ({ id, secret }) =>
