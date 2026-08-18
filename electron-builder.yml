@@ -1,0 +1,43 @@
+# electron-builder packaging configuration.
+#
+# STATUS: minimal scaffold. Icons/entitlements/publish config are left for
+# a dedicated packaging/release task - see resources/README.md. Building
+# without custom icons still works (electron-builder falls back to its own
+# default icon), so `npm run build:<platform>` is usable right away.
+appId: com.crossainthero.sshdrop
+productName: SSHDrop
+copyright: Copyright (c) crossainthero-lab
+
+directories:
+  buildResources: build
+  output: dist
+
+files:
+  - out/**/*
+  - package.json
+
+asarUnpack:
+  - resources/**
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+
+mac:
+  target:
+    - target: dmg
+      arch: [x64, arm64]
+  category: public.app-category.utilities
+
+linux:
+  target:
+    - target: AppImage
+      arch: [x64]
+    - target: deb
+      arch: [x64]
+  category: Utility

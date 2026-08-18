@@ -1,10 +1,20 @@
-name: CI
+name: CI (legacy Go CLI)
 
 on:
   push:
     branches: [main]
     tags: ['v*']
+    paths:
+      - 'legacy-cli/**'
+      - '.github/workflows/ci-legacy-cli.yml'
   pull_request:
+    paths:
+      - 'legacy-cli/**'
+      - '.github/workflows/ci-legacy-cli.yml'
+
+defaults:
+  run:
+    working-directory: legacy-cli
 
 jobs:
   test:
@@ -15,6 +25,7 @@ jobs:
         with:
           go-version: '1.23'
           cache: true
+          cache-dependency-path: legacy-cli/go.sum
       - name: Check formatting
         run: test -z "$(gofmt -l .)"
       - name: Vet
@@ -32,6 +43,7 @@ jobs:
         with:
           go-version: '1.23'
           cache: true
+          cache-dependency-path: legacy-cli/go.sum
       - name: Build release archives
         shell: bash
         run: |
@@ -44,15 +56,15 @@ jobs:
           for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64; do
             os="${target%/*}"
             arch="${target#*/}"
-            name="sshdrop_${version}_${os}_${arch}"
+            name="sshdrop-cli_${version}_${os}_${arch}"
             GOOS="$os" GOARCH="$arch" CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o "dist/$name/sshdrop" ./cmd/sshdrop
             tar -C "dist/$name" -czf "dist/$name.tar.gz" sshdrop
           done
           (cd dist && sha256sum *.tar.gz > checksums.txt)
       - uses: actions/upload-artifact@v4
         with:
-          name: release-artifacts
-          path: dist/*
+          name: release-artifacts-legacy-cli
+          path: legacy-cli/dist/*
 
   github-release:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -63,7 +75,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: release-artifacts
+          name: release-artifacts-legacy-cli
           path: dist
       - uses: softprops/action-gh-release@v2
         with:
